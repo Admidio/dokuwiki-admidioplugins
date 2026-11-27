@@ -787,7 +787,7 @@ class helper_plugin_admidioplugins extends Plugin
                 throw new RuntimeException(sprintf($this->getLang('err_too_large'), $this->maxArchiveBytes()));
             }
 
-            $layout = $this->checkLayout($file);
+            $layout = $this->checkLayout($file, $allowLegacy);
             $root = $layout['root'];
 
             if (!$layout['manifest']) {
@@ -905,10 +905,15 @@ class helper_plugin_admidioplugins extends Plugin
     /**
      * Check the packaging rule: safe names, the size limits and one top-level directory.
      *
+     * With $allowFlat an archive without one top-level directory is accepted as a legacy archive
+     * (root '', no manifest): plugins for Admidio before 6.0 were installed by hand and often
+     * packaged without their folder. One with plugin.json at the top is still refused, as that is
+     * a plugin for the plugin manager that misses its directory.
+     *
      * @return array{root:string,manifest:bool,entry:bool} The top-level directory, and whether it
      *         holds plugin.json and plugin.php.
      */
-    private function checkLayout(string $file): array
+    private function checkLayout(string $file, bool $allowFlat = false): array
     {
         try {
             $zip = new Zip();
@@ -926,6 +931,8 @@ class helper_plugin_admidioplugins extends Plugin
         }
 
         $root = null;
+        $flat = false;
+        $topManifest = false;
         $total = 0;
         $hasManifest = false;
         $hasEntry = false;
@@ -946,21 +953,27 @@ class helper_plugin_admidioplugins extends Plugin
             if (array_intersect($segments, self::SKIPPED) !== []) {
                 continue;
             }
-            if (count($segments) < 2 && !$entry->getIsdir()) {
-                throw new RuntimeException($this->getLang('err_layout_root'));
+            $topManifest = $topManifest || trim($name, '/') === self::MANIFEST_FILE;
+            if ((count($segments) < 2 && !$entry->getIsdir())
+                || ($root !== null && $segments[0] !== $root)) {
+                if (!$allowFlat) {
+                    throw new RuntimeException($this->getLang('err_layout_root'));
+                }
+                $flat = true;
             }
             if ($root === null) {
                 $root = $segments[0];
-            } elseif ($segments[0] !== $root) {
-                throw new RuntimeException($this->getLang('err_layout_root'));
             }
 
             $hasManifest = $hasManifest || $name === $root . '/' . self::MANIFEST_FILE;
             $hasEntry = $hasEntry || $name === $root . '/' . self::ENTRY_FILE;
         }
 
-        if ($root === null) {
+        if ($root === null || ($flat && $topManifest)) {
             throw new RuntimeException($this->getLang('err_layout_root'));
+        }
+        if ($flat) {
+            return ['root' => '', 'manifest' => false, 'entry' => false];
         }
 
         return ['root' => $root, 'manifest' => $hasManifest, 'entry' => $hasEntry];

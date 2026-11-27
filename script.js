@@ -151,6 +151,15 @@ jQuery(function () {
             }).fail(failed);
         });
 
+        // Enter in the address field checks the archive rather than submitting the form, which
+        // in add mode would save without an archive that has been read.
+        $download.on('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                $inspect.trigger('click');
+            }
+        });
+
         // Changing the address invalidates what was read from the previous one.
         $download.on('input', function () {
             if (String($download.val()).trim() === inspected) {
