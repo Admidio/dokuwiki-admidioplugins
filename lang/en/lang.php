@@ -72,6 +72,7 @@ $lang['hint_requires_legacy'] = 'Required for an archive without plugin.json: th
 $lang['summary_added'] = 'Release %s added';
 $lang['summary_changed'] = 'Release %s changed';
 $lang['summary_deleted'] = 'Release %s deleted';
+$lang['summary_filled'] = '%s; taken from plugin.json: %s';
 
 // Errors
 $lang['err_not_ready'] = 'The struct plugin or the Admidio plugin schemas are not set up.';

@@ -72,6 +72,7 @@ $lang['hint_requires_legacy'] = 'Pflicht bei einem Archiv ohne plugin.json: die 
 $lang['summary_added'] = 'Version %s hinzugefügt';
 $lang['summary_changed'] = 'Version %s geändert';
 $lang['summary_deleted'] = 'Version %s gelöscht';
+$lang['summary_filled'] = '%s; aus plugin.json übernommen: %s';
 
 // Errors
 $lang['err_not_ready'] = 'Das struct-Plugin oder die Admidio-Plugin-Schemas sind nicht eingerichtet.';

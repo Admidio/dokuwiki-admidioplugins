@@ -1069,13 +1069,50 @@ class helper_plugin_admidioplugins extends Plugin
     /**
      * Record a change to the releases in the page history, so that it shows up in the recent
      * changes and can be attributed. Serial data is not versioned by struct itself.
+     *
+     * $fill names page-data fields that are taken over only while the page leaves them empty
+     * (e.g. the icon from the plugin.json of a new release); a value on the page is never
+     * overwritten. They are saved with the same revision, so one change stays one revision.
+     *
+     * @param array<string,string> $fill Column label => value.
+     * @return string[] The labels of the fields that were filled.
      */
-    public function recordChange(string $pid, string $summary): void
+    public function recordChange(string $pid, string $summary, array $fill = []): array
     {
         /** @var helper_plugin_struct $struct */
         $struct = plugin_load('helper', 'struct');
-        if ($struct) {
-            $struct::createPageRevision($pid, $summary);
+        if (!$struct) {
+            return [];
         }
+
+        $access = AccessTable::getPageAccess(self::SCHEMA_PLUGIN, $pid);
+        $data = $access->getDataArray();
+        $filled = [];
+        foreach ($fill as $label => $value) {
+            $current = $data[$label] ?? null;
+            if (is_string($current) && trim($current) === '' && trim($value) !== '') {
+                $data[$label] = trim($value);
+                $filled[] = $label;
+            }
+        }
+
+        $validator = $filled !== [] ? $access->getValidator($data) : null;
+        if ($validator !== null && !$validator->validate()) {
+            // Filling is a convenience: it must not fail the change that is being recorded.
+            Logger::error('admidioplugins: page data of ' . $pid . ' not filled: ' . implode('; ', $validator->getErrors()));
+            $validator = null;
+            $filled = [];
+        }
+
+        if ($filled !== []) {
+            $summary = sprintf($this->getLang('summary_filled'), $summary, implode(', ', $filled));
+        }
+        $revision = $struct::createPageRevision($pid, $summary);
+        if ($validator !== null && !$validator->saveData($revision)) {
+            Logger::error('admidioplugins: page data of ' . $pid . ' not filled: saving failed');
+            return [];
+        }
+
+        return $filled;
     }
 }

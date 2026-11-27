@@ -135,6 +135,10 @@ release but keep it visible, set it to `withdrawn`.
 Each change to the releases creates a page revision ("Release 1.1.0 added"), so it appears in the
 recent changes and the page history.
 
+When a release is added and the page has no `icon` yet, the icon of the archive's `plugin.json`
+(a `bi-…` class) is stored as the plugin's icon with the same revision ("Release 1.1.0 added;
+taken from plugin.json: icon"). An icon set on the page is never overwritten.
+
 ## Catalogue
 
     doku.php?do=admidioplugins

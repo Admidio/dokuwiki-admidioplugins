@@ -135,9 +135,14 @@ class action_plugin_admidioplugins_ajax extends ActionPlugin
             'sha256' => $info['sha256'],
             'size' => (string)$info['size'],
         ]);
-        $helper->recordChange($pid, sprintf($this->getLang('summary_added'), $info['version']));
+        // The icon of the plugin.json becomes the plugin's icon while the page states none.
+        $fill = [];
+        if (!$info['legacy'] && preg_match('/^bi-[a-z0-9]+(?:-[a-z0-9]+)*$/', $info['icon'])) {
+            $fill['icon'] = $info['icon'];
+        }
+        $filled = $helper->recordChange($pid, sprintf($this->getLang('summary_added'), $info['version']), $fill);
 
-        return ['rid' => $rid, 'archive' => $info];
+        return ['rid' => $rid, 'archive' => $info, 'filled' => $filled];
     }
 
     /**
