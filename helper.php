@@ -743,6 +743,8 @@ class helper_plugin_admidioplugins extends Plugin
      * top-level directory, containing plugin.json and plugin.php. The plugin ID is the "id" of
      * plugin.json or, if it states none, the name of that directory - so the source archive GitHub
      * generates for a release tag (repository-1.2.0/) is accepted when its manifest names the ID.
+     * An archive with plugin.json at its top level holds the plugin without its folder; then
+     * plugin.php has to be there too, and plugin.json has to state the ID.
      *
      * An archive without plugin.json is a plugin for Admidio before the plugin manager. With
      * $allowLegacy it is accepted all the same, as long as it is a readable ZIP with one top-level
@@ -814,6 +816,11 @@ class helper_plugin_admidioplugins extends Plugin
             }
 
             $manifest = $this->readManifest($file, $root);
+
+            // Without a folder, the plugin ID can only come from the manifest.
+            if ($root === '' && !array_key_exists('id', $manifest)) {
+                throw new RuntimeException($this->getLang('err_layout_root'));
+            }
 
             $id = $root;
             if (array_key_exists('id', $manifest)) {
@@ -905,10 +912,12 @@ class helper_plugin_admidioplugins extends Plugin
     /**
      * Check the packaging rule: safe names, the size limits and one top-level directory.
      *
-     * With $allowFlat an archive without one top-level directory is accepted as a legacy archive
-     * (root '', no manifest): plugins for Admidio before 6.0 were installed by hand and often
-     * packaged without their folder. One with plugin.json at the top is still refused, as that is
-     * a plugin for the plugin manager that misses its directory.
+     * An archive with plugin.json at its top level holds the plugin without its folder (root ''):
+     * every entry belongs to the plugin, and plugin.json and plugin.php are looked for at the top.
+     *
+     * With $allowFlat an archive without one top-level directory and without that plugin.json is
+     * accepted as a legacy archive (root '', no manifest): plugins for Admidio before 6.0 were
+     * installed by hand and often packaged without their folder.
      *
      * @return array{root:string,manifest:bool,entry:bool} The top-level directory, and whether it
      *         holds plugin.json and plugin.php.
@@ -933,6 +942,7 @@ class helper_plugin_admidioplugins extends Plugin
         $root = null;
         $flat = false;
         $topManifest = false;
+        $topEntry = false;
         $total = 0;
         $hasManifest = false;
         $hasEntry = false;
@@ -953,12 +963,10 @@ class helper_plugin_admidioplugins extends Plugin
             if (array_intersect($segments, self::SKIPPED) !== []) {
                 continue;
             }
-            $topManifest = $topManifest || trim($name, '/') === self::MANIFEST_FILE;
+            $topManifest = $topManifest || $name === self::MANIFEST_FILE;
+            $topEntry = $topEntry || $name === self::ENTRY_FILE;
             if ((count($segments) < 2 && !$entry->getIsdir())
                 || ($root !== null && $segments[0] !== $root)) {
-                if (!$allowFlat) {
-                    throw new RuntimeException($this->getLang('err_layout_root'));
-                }
                 $flat = true;
             }
             if ($root === null) {
@@ -969,7 +977,10 @@ class helper_plugin_admidioplugins extends Plugin
             $hasEntry = $hasEntry || $name === $root . '/' . self::ENTRY_FILE;
         }
 
-        if ($root === null || ($flat && $topManifest)) {
+        if ($topManifest) {
+            return ['root' => '', 'manifest' => true, 'entry' => $topEntry];
+        }
+        if ($root === null || ($flat && !$allowFlat)) {
             throw new RuntimeException($this->getLang('err_layout_root'));
         }
         if ($flat) {
@@ -992,9 +1003,10 @@ class helper_plugin_admidioplugins extends Plugin
         try {
             $zip = new Zip();
             $zip->open($file);
-            $zip->extract($directory, '', '', '/^' . preg_quote($root . '/' . self::MANIFEST_FILE, '/') . '$/');
+            $path = ($root === '' ? '' : $root . '/') . self::MANIFEST_FILE;
+            $zip->extract($directory, '', '', '/^' . preg_quote($path, '/') . '$/');
 
-            $raw = @file_get_contents($directory . '/' . $root . '/' . self::MANIFEST_FILE);
+            $raw = @file_get_contents($directory . '/' . $path);
             $manifest = is_string($raw) ? json_decode($raw, true) : null;
             if (!is_array($manifest)) {
                 throw new RuntimeException($this->getLang('err_manifest'));

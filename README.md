@@ -18,12 +18,14 @@ into the plugin directory of [Admidio](https://www.admidio.org/):
   are read from the archive and its `plugin.json`, with the same packaging rules Admidio's
   installer enforces: one top-level folder holding `plugin.json` and `plugin.php`, named after the
   plugin ID unless `plugin.json` states the ID in `"id"` (which makes the source archive of a GitHub
-  release tag, `repository-1.2.0/`, acceptable). Entries Admidio skips, such as the `__MACOSX`
-  folder of the macOS ZIP tool, do not count.
+  release tag, `repository-1.2.0/`, acceptable). An archive may also hold the plugin without its
+  folder: `plugin.json` and `plugin.php` at the top level, and the ID stated in `"id"`. Entries
+  Admidio skips, such as the `__MACOSX` folder of the macOS ZIP tool, do not count.
 
   An archive **without** `plugin.json` is a plugin for Admidio before 6.0. The form then asks for
   the version and the Admidio versions it runs on (which must exclude 6.0); the release is listed on
-  the page but gets no checksum, so it never reaches the catalogue.
+  the page but gets no checksum, so it never reaches the catalogue. Such an archive may lack the
+  plugin folder, as plugins were unpacked by hand then.
 - **Struct editor guard** – closes a gap in struct's row editor (see *Security*).
 
 ## Requirements
