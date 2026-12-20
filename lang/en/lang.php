@@ -43,7 +43,7 @@ $lang['status_alpha'] = 'alpha';
 $lang['status_withdrawn'] = 'withdrawn';
 
 // Release form
-$lang['btn_add'] = 'Add release';
+$lang['btn_add'] = 'Add new release';
 $lang['btn_edit'] = 'Edit';
 $lang['btn_delete'] = 'Delete';
 $lang['btn_inspect'] = 'Check archive';
@@ -68,11 +68,17 @@ $lang['hint_requires'] = 'Taken from plugin.json. Only narrow it if an incompati
 $lang['hint_version'] = 'The version of this release, e.g. "3.7.2".';
 $lang['hint_requires_legacy'] = 'Required for an archive without plugin.json: the Admidio versions it runs on, e.g. ">=5.0 <5.1". It must exclude Admidio 6.0, which installs plugins with the plugin manager.';
 
+// Plugin data in the editor of a page in another language
+$lang['data_note'] = 'These details belong to the plugin and are kept on %s. Saving this page stores your changes there.';
+$lang['data_readonly'] = 'The details of this plugin are kept on %s. You may not edit that page.';
+$lang['data_locked'] = 'The details of this plugin are kept on %s, which %s is editing at the moment. Change them later.';
+
 // Page history
 $lang['summary_added'] = 'Release %s added';
 $lang['summary_changed'] = 'Release %s changed';
 $lang['summary_deleted'] = 'Release %s deleted';
 $lang['summary_filled'] = '%s; taken from plugin.json: %s';
+$lang['summary_data'] = 'Plugin details edited on %s';
 
 // Errors
 $lang['err_not_ready'] = 'The struct plugin or the Admidio plugin schemas are not set up.';
@@ -114,9 +120,12 @@ $lang['err_date'] = 'Invalid date "%s".';
 $lang['err_notes'] = 'The notes may be at most %d characters long.';
 $lang['err_no_release'] = 'This release does not exist on this page.';
 $lang['err_save'] = 'The release could not be saved.';
+$lang['err_data_acl'] = 'The plugin details were not saved: you may not edit %s.';
+$lang['err_data_locked'] = 'The plugin details were not saved: %s is being edited by %s at the moment.';
+$lang['err_data_save'] = 'The plugin details could not be saved. The details have been logged.';
 
 // Strings for script.js
-$lang['js']['add_title'] = 'Add release';
+$lang['js']['add_title'] = 'Add new release';
 $lang['js']['edit_title'] = 'Edit release %s';
 $lang['js']['checking'] = 'Checking the archive …';
 $lang['js']['reread_needed'] = 'Re-read the archive first: a new address only takes effect once the archive behind it has been checked.';

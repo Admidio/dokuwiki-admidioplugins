@@ -9,7 +9,9 @@ into the plugin directory of [Admidio](https://www.admidio.org/):
   struct's default table.
 - **Release list** – `{{admidioplugins>releases}}` lists the releases of the page: version, status,
   comment and date in the head line, the requirements and the notes below it, in the language of the
-  page. Users who may edit the page get an *Add release* button and edit/delete controls.
+  page. Users who may edit the page get an *Add new release* button and edit/delete controls.
+- **Add release button** – `{{admidioplugins>addreleasebutton}}` puts the *Add new release* button
+  where the page wants it, instead of below the first release list.
 - **Plugin lists** – `{{admidioplugins>overview}}` is a searchable table of all plugins, `{{admidioplugins>sidebar}}`
   a compact headed link list for the sidebar; both group the plugins by the Admidio version
   (6.0, 5.0, 4.x and older) their newest release requires.
@@ -26,6 +28,8 @@ into the plugin directory of [Admidio](https://www.admidio.org/):
   the version and the Admidio versions it runs on (which must exclude 6.0); the release is listed on
   the page but gets no checksum, so it never reaches the catalogue. Such an archive may lack the
   plugin folder, as plugins were unpacked by hand then.
+- **Plugin data on translated pages** – the editor of a page in another language (`de:plugins:x`)
+  also edits the plugin data kept on the canonical page, with struct's own fields and checks.
 - **Struct editor guard** – closes a gap in struct's row editor (see *Security*).
 
 ## Requirements
@@ -74,8 +78,24 @@ can show the current release in a box of its own and the others below it:
 With `status=`, `latest` picks among those statuses instead of stable releases only
 (`latest status=beta`: the newest beta). Withdrawn releases are never "latest". A list whose
 options match no release renders nothing; an unknown option renders an error message instead of
-the list. Edit controls work in every list; *Add release* is offered once, below the last list of
-the page.
+the list. Edit controls work in every list; *Add new release* is offered once, below the first list
+of the page.
+
+### Placing the *Add new release* button
+
+To put the button somewhere else, e.g. right below the current release regardless of how long
+that box gets, or at the top of the page, place it explicitly:
+
+    <WRAP download 60%>
+    {{admidioplugins>releases latest}}
+    {{admidioplugins>addreleasebutton}}
+    </WRAP>
+
+The page then shows the button only where this syntax is used (it may be used more than once), and
+no longer below the first list. The release form opens right below the button. Like the release
+list, the button adds releases to the page holding the plugin data, also on a page in another
+language, and an explicit page can be given (`{{admidioplugins>addreleasebutton en:plugins:x}}`).
+Only users who may edit that page see it.
 
 ### Pages in other languages
 
@@ -102,6 +122,15 @@ the language from the page it is rendered on.
 The release list notes where the releases are maintained. Adding or editing a release from such a
 page stores it on the canonical page and needs edit permission there. `{{admidioplugins>info}}`
 renders nothing on the canonical page itself, which shows the box already.
+
+**Editing the plugin data.** The editor of a page in another language also shows the
+`admidio_plugin` fields of the canonical page, below the text and with a note naming that page.
+struct builds the fields and checks the values as on the canonical page itself. When the page is
+saved, changed values are stored on the canonical page, with a revision there ("Plugin details
+edited on de:plugins:x"). This also works when only the data was changed and the text was not.
+Invalid values send the user back to the editor with struct's error messages, as on the canonical
+page. Users who may not edit the canonical page, or who find it being edited by someone else, see
+only the note with a link to it.
 
 ### admidio_plugin (page data)
 

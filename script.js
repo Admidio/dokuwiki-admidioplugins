@@ -1,5 +1,5 @@
 /**
- * Release list of the admidioplugins plugin: "Add release" and edit/delete controls.
+ * Release list of the admidioplugins plugin: "Add new release" and edit/delete controls.
  *
  * The rendered page is cached for all users, so the controls are part of the HTML but hidden;
  * they are shown here when JSINFO says the user may edit the page the releases belong to. Every
@@ -43,11 +43,14 @@ jQuery(function () {
 
         $box.find('.admidioplugins-release-actions').prop('hidden', false);
         // A page may split the releases into several lists (latest in a box, the older ones
-        // below); "Add release" is offered once, below the last of them.
+        // below); "Add new release" is offered once, below the first of them, unless the page
+        // places the button itself with {{admidioplugins>addreleasebutton}}.
         const $lists = jQuery('.admidioplugins-releases').filter(function () {
             return String(jQuery(this).data('pid')) === pid;
         });
-        $box.find('.admidioplugins-controls').prop('hidden', !$box.is($lists.last()));
+        const $placed = $lists.filter('.admidioplugins-add-only');
+        const showsButton = $placed.length ? $placed.is($box) : $box.is($lists.first());
+        $box.find('.admidioplugins-controls').prop('hidden', !showsButton);
 
         const call = function (op, data) {
             return jQuery.ajax({

@@ -175,6 +175,26 @@
     .admidioplugins-controls {
         margin: .6em 0;
     }
+
+    // Publishing a release is the main thing authors do here, so its button stands out.
+    .admidioplugins-add,
+    .admidioplugins-add:hover,
+    .admidioplugins-add:focus {
+        font-weight: bold;
+        color: @ini_background;
+        background: @ini_link;
+        border-color: @ini_link;
+    }
+
+    .admidioplugins-add:hover,
+    .admidioplugins-add:focus {
+        filter: brightness(1.15);
+    }
+}
+
+// The plugin data of the canonical page in the editor of a translated page.
+.admidioplugins-data .admidioplugins-data-note {
+    margin: 0 0 .6em 0;
 }
 
 .admidioplugins-form {

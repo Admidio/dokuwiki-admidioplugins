@@ -43,7 +43,7 @@ $lang['status_alpha'] = 'Alpha';
 $lang['status_withdrawn'] = 'zurückgezogen';
 
 // Release form
-$lang['btn_add'] = 'Version hinzufügen';
+$lang['btn_add'] = 'Neue Version hinzufügen';
 $lang['btn_edit'] = 'Bearbeiten';
 $lang['btn_delete'] = 'Löschen';
 $lang['btn_inspect'] = 'Archiv prüfen';
@@ -68,11 +68,17 @@ $lang['hint_requires'] = 'Aus plugin.json übernommen. Nur einschränken, wenn n
 $lang['hint_version'] = 'Die Version dieses Releases, z. B. "3.7.2".';
 $lang['hint_requires_legacy'] = 'Pflicht bei einem Archiv ohne plugin.json: die Admidio-Versionen, auf denen es läuft, z. B. ">=5.0 <5.1". Admidio 6.0 muss ausgeschlossen sein, dort werden Plugins über den Plugin-Manager installiert.';
 
+// Plugin data in the editor of a page in another language
+$lang['data_note'] = 'Diese Angaben gehören zum Plugin und werden auf %s verwaltet. Beim Speichern dieser Seite werden deine Änderungen dort übernommen.';
+$lang['data_readonly'] = 'Die Angaben zu diesem Plugin werden auf %s verwaltet. Du darfst diese Seite nicht bearbeiten.';
+$lang['data_locked'] = 'Die Angaben zu diesem Plugin werden auf %s verwaltet, die %s gerade bearbeitet. Ändere sie später.';
+
 // Page history
 $lang['summary_added'] = 'Version %s hinzugefügt';
 $lang['summary_changed'] = 'Version %s geändert';
 $lang['summary_deleted'] = 'Version %s gelöscht';
 $lang['summary_filled'] = '%s; aus plugin.json übernommen: %s';
+$lang['summary_data'] = 'Plugin-Angaben auf %s bearbeitet';
 
 // Errors
 $lang['err_not_ready'] = 'Das struct-Plugin oder die Admidio-Plugin-Schemas sind nicht eingerichtet.';
@@ -114,9 +120,12 @@ $lang['err_date'] = 'Ungültiges Datum "%s".';
 $lang['err_notes'] = 'Die Anmerkungen dürfen höchstens %d Zeichen lang sein.';
 $lang['err_no_release'] = 'Diese Version gibt es auf dieser Seite nicht.';
 $lang['err_save'] = 'Die Version konnte nicht gespeichert werden.';
+$lang['err_data_acl'] = 'Die Plugin-Angaben wurden nicht gespeichert: Du darfst %s nicht bearbeiten.';
+$lang['err_data_locked'] = 'Die Plugin-Angaben wurden nicht gespeichert: %s wird gerade von %s bearbeitet.';
+$lang['err_data_save'] = 'Die Plugin-Angaben konnten nicht gespeichert werden. Die Einzelheiten wurden protokolliert.';
 
 // Strings for script.js
-$lang['js']['add_title'] = 'Version hinzufügen';
+$lang['js']['add_title'] = 'Neue Version hinzufügen';
 $lang['js']['edit_title'] = 'Version %s bearbeiten';
 $lang['js']['checking'] = 'Archiv wird geprüft …';
 $lang['js']['reread_needed'] = 'Lies zuerst das Archiv neu ein: Eine neue Adresse gilt erst, wenn das Archiv dahinter geprüft wurde.';

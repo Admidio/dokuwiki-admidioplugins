@@ -23,8 +23,10 @@
  *
  * The list is newest first: version, status, comment and date in the head line, the requirements
  * and the notes below it, each in the language of the page's namespace. Users who may edit the
- * page holding the data additionally get an "Add release" button and edit/delete controls (shown
- * by script.js; the release form is rendered hidden, because the page is cached for all users).
+ * page holding the data additionally get an "Add new release" button and edit/delete controls
+ * (shown by script.js; the release form is rendered hidden, because the page is cached for all
+ * users). The button is offered once, below the first list, unless the page places it itself with
+ * {{admidioplugins>addreleasebutton}}.
  *
  * @license GPL-2.0-or-later
  */
@@ -152,13 +154,42 @@ class syntax_plugin_admidioplugins_releases extends SyntaxPlugin
             $html .= '</ul>';
         }
 
-        $html .= '<div class="admidioplugins-controls" hidden>'
-            . '<button type="button" class="button admidioplugins-add">'
-            . hsc($helper->langFor($language, 'btn_add')) . '</button>'
-            . '</div>';
-        $html .= $this->renderForm($helper, $language);
+        $html .= $this->renderControls($helper, $language);
 
         return $html . '</div>';
+    }
+
+    /**
+     * A box holding only the "Add new release" button, for {{admidioplugins>addreleasebutton}}.
+     * script.js treats it as a release list without releases.
+     *
+     * @param helper_plugin_admidioplugins $helper The plugin's helper.
+     * @param string $pid ID of the page the releases are stored on.
+     * @param string $language Language of the page the button is shown on.
+     * @return string The HTML of the box.
+     */
+    public function renderAddButton(helper_plugin_admidioplugins $helper, string $pid, string $language): string
+    {
+        return '<div class="admidioplugins-releases admidioplugins-add-only" data-pid="' . hsc($pid) . '">'
+            . $this->renderControls($helper, $language)
+            . '</div>';
+    }
+
+    /**
+     * The "Add new release" button and the release form, both hidden. script.js shows the button
+     * in one place of the page and the form where it is needed.
+     *
+     * @param helper_plugin_admidioplugins $helper The plugin's helper.
+     * @param string $language Language of the labels.
+     * @return string The HTML of button and form.
+     */
+    private function renderControls(helper_plugin_admidioplugins $helper, string $language): string
+    {
+        return '<div class="admidioplugins-controls" hidden>'
+            . '<button type="button" class="button admidioplugins-add">'
+            . hsc($helper->langFor($language, 'btn_add')) . '</button>'
+            . '</div>'
+            . $this->renderForm($helper, $language);
     }
 
     /**
